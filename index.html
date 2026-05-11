@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FreshFare Grocery Market</title>
+    
+    <style>
+        /* CSS Styles */
+        body { font-family: Arial, sans-serif; margin: 0; padding: 0; background-color: #f4f7f6; color: #333; }
+        
+        /* Header & Search Bar */
+        header { 
+            background-color: #2e7d32; 
+            color: white; 
+            padding: 1rem 3rem; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            flex-wrap: wrap; /* Allows wrapping on smaller screens */
+            gap: 1rem;
+        }
+        header h2 { margin: 0; cursor: pointer; white-space: nowrap; }
+        
+        .search-container { flex-grow: 1; max-width: 500px; margin: 0 2rem; }
+        .search-container input { 
+            width: 100%; 
+            padding: 0.75rem; 
+            border: none; 
+            border-radius: 20px; 
+            font-size: 1rem; 
+            outline: none;
+            margin: 0;
+        }
+
+        .cart-btn { background-color: #ff9800; color: white; border: none; padding: 0.6rem 1.2rem; border-radius: 20px; font-weight: bold; cursor: pointer; font-size: 1rem; white-space: nowrap; }
+        .cart-btn:hover { background-color: #f57c00; }
+
+        /* Sections */
+        .container { max-width: 1200px; margin: 3rem auto; padding: 0 1rem; }
+        .hidden { display: none !important; }
+
+        /* Products Grid */
+        .products { display: flex; gap: 1.5rem; justify-content: center; flex-wrap: wrap; }
+        .product-card { background: white; border: 1px solid #e0e0e0; border-radius: 8px; padding: 1.5rem; text-align: center; width: 220px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .product-emoji { font-size: 4rem; margin-bottom: 0.5rem; }
+        .product-card h3 { margin: 0.5rem 0; color: #1b5e20; }
+        .price { color: #2e7d32; font-size: 1.3rem; font-weight: bold; margin: 0.5rem 0 1rem 0; }
+        .add-btn { background-color: #ff9800; color: white; border: none; padding: 0.75rem; border-radius: 4px; font-weight: bold; cursor: pointer; width: 100%; font-size: 1rem; }
+        .add-btn:hover { background-color: #f57c00; }
+        .add-btn:active { transform: scale(0.98); }
+
+        /* Checkout Layout */
+        .checkout-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+        @media (max-width: 768px) { .checkout-grid { grid-template-columns: 1fr; } header { flex-direction: column; text-align: center; } .search-container { margin: 0; width: 100%; } }
+        
+        .box { background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border: 1px solid #e0e0e0; margin-bottom: 1rem;}
+        .box h3 { border-bottom: 2px solid #e8f5e9; padding-bottom: 0.5rem; margin-top: 0; color: #1b5e20;}
+        
+        /* Forms & Cart Items */
+        .cart-item { display: flex; justify-content: space-between; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 1px dashed #ccc; }
+        .total-price { font-size: 1.5rem; color: #2e7d32; text-align: right; font-weight: bold; }
+        
+        input[type="text"], select { width: 100%; padding: 0.75rem; margin: 0.5rem 0 1.5rem 0; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        .pay-btn { background-color: #2e7d32; color: white; border: none; padding: 1rem; border-radius: 4px; font-size: 1.2rem; font-weight: bold; cursor: pointer; width: 100%; }
+        .pay-btn:hover { background-color: #1b5e20; }
+    </style>
+</head>
+<body>
+
+    <!-- Header with Search Bar -->
+    <header>
+        <h2 onclick="showSection('shop-section')">🛒 FreshFare</h2>
+        
+        <div class="search-container" id="search-box">
+            <!-- onkeyup triggers the filter function every time you type a letter -->
+            <input type="text" id="search-input" placeholder="Search groceries (e.g., Milk, Bread)..." onkeyup="searchProducts()">
+        </div>
+
+        <button class="cart-btn" onclick="showSection('checkout-section')">
+            🛒 Cart (<span id="cart-count">0</span>)
+        </button>
+    </header>
+
+    <!-- SHOPPING SECTION (10 Items Max) -->
+    <main id="shop-section" class="container">
+        <h2 style="text-align: center; margin-bottom: 2rem;">Shop Fresh Groceries</h2>
+        <div class="products" id="product-list">
+            
+            <!-- Item 1 -->
+            <article class="product-card">
+                <div class="product-emoji">🍎</div>
+                <h3>Organic Apples</h3>
+                <p class="price">$3.99</p>
+                <button class="add-btn" onclick="addToCart('Organic Apples', 3.99)">Add to Cart</button>
+            </article>
+
+            <!-- Item 2 -->
+            <article class="product-card">
+                <div class="product-emoji">🥛</div>
+                <h3>Whole Milk</h3>
+                <p class="price">$4.50</p>
+                <button class="add-btn" onclick="addToCart('Whole Milk', 4.50)">Add to Cart</button>
+            </article>
+
+            <!-- Item 3 -->
+            <article class="product-card">
+                <div class="product-emoji">🥖</div>
+                <h3>Artisan Bread</h3>
+                <p class="price">$5.25</p>
+                <button class="add-btn" onclick="addToCart('Artisan Bread', 5.25)">Add to Cart</button>
+            </article>
+
+            <!-- Item 4 -->
+            <article class="product-card">
+                <div class="product-emoji">🥦</div>
+                <h3>Fresh Broccoli</h3>
+                <p class="price">$2.49</p>
+                <button class="add-btn" onclick="addToCart('Fresh Broccoli', 2.49)">Add to Cart</button>
+            </article>
+
+            <!-- Item 5 -->
+            <article class="product-card">
+                <div class="product-emoji">🥚</div>
+                <h3>Farm Eggs (Dozen)</h3>
+                <p class="price">$3.20</p>
+                <button class="add-btn" onclick="addToCart('Farm Eggs', 3.20)">Add to Cart</button>
+            </article>
+
+            <!-- Item 6 -->
+            <article class="product-card">
+                <div class="product-emoji">🍌</div>
+                <h3>Ripe Bananas</h3>
+                <p class="price">$1.99</p>
+                <button class="add-btn" onclick="addToCart('Ripe Bananas', 1.99)">Add to Cart</button>
+            </article>
+
+            <!-- Item 7 -->
+            <article class="product-card">
+                <div class="product-emoji">🥕</div>
+                <h3>Whole Carrots</h3>
+                <p class="price">$2.10</p>
+                <button class="add-btn" onclick="addToCart('Whole Carrots', 2.10)">Add to Cart</button>
+            </article>
+
+            <!-- Item 8 -->
+            <article class="product-card">
+                <div class="product-emoji">🧀</div>
+                <h3>Cheddar Cheese</h3>
+                <p class="price">$4.75</p>
+                <button class="add-btn" onclick="addToCart('Cheddar Cheese', 4.75)">Add to Cart</button>
+            </article>
+
+            <!-- Item 9 -->
+            <article class="product-card">
+                <div class="product-emoji">🍗</div>
+                <h3>Chicken Breast</h3>
+                <p class="price">$7.50</p>
+                <button class="add-btn" onclick="addToCart('Chicken Breast', 7.50)">Add to Cart</button>
+            </article>
+
+            <!-- Item 10 -->
+            <article class="product-card">
+                <div class="product-emoji">🍅</div>
+                <h3>Roma Tomatoes</h3>
+                <p class="price">$2.99</p>
+                <button class="add-btn" onclick="addToCart('Roma Tomatoes', 2.99)">Add to Cart</button>
+            </article>
+
+        </div>
+    </main>
+
+    <!-- CHECKOUT SECTION -->
+    <main id="checkout-section" class="container hidden">
+        <button onclick="showSection('shop-section')" style="margin-bottom: 1rem; cursor:pointer; background: none; border: none; font-size: 1rem; font-weight: bold; color: #2e7d32;">&larr; Back to Shop</button>
+        
+        <div class="checkout-grid">
+            
+            <!-- Left Column: Cart Summary -->
+            <div class="box">
+                <h3>Order Summary</h3>
+                <div id="cart-items-container">
+                    <p>Your cart is empty.</p>
+                </div>
+                <p class="total-price">Total: $<span id="total-price">0.00</span></p>
+            </div>
+
+            <!-- Right Column: Address & Payment -->
+            <div>
+                <form id="checkout-form" onsubmit="processPayment(event)">
+                    <div class="box">
+                        <h3>Delivery Address</h3>
+                        <label>Full Name</label>
+                        <input type="text" placeholder="John Doe" required>
+                        
+                        <label>Street Address</label>
+                        <input type="text" placeholder="123 Grocery Lane" required>
+                        
+                        <label>City & Zip Code</label>
+                        <input type="text" placeholder="Foodville, 90210" required>
+                    </div>
+
+                    <div class="box">
+                        <h3>Payment Method</h3>
+                        <label>Select Method</label>
+                        <select required>
+                            <option value="credit">Credit / Debit Card</option>
+                            <option value="cash">Cash on Delivery</option>
+                        </select>
+                        
+                        <label>Card Number (If paying by card)</label>
+                        <input type="text" placeholder="1234 5678 9876 5432">
+                        
+                        <button type="submit" class="pay-btn">Place Order</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <!-- JAVASCRIPT -->
+    <script>
+        let cart = {};
+        let totalItems = 0;
+        let totalPrice = 0;
+
+        // Add to Cart
+        function addToCart(itemName, itemPrice) {
+            if (cart[itemName]) {
+                cart[itemName].quantity += 1;
+            } else {
+                cart[itemName] = { price: itemPrice, quantity: 1 };
+            }
+            
+            totalItems += 1;
+            totalPrice += itemPrice;
+
+            document.getElementById('cart-count').innerText = totalItems;
+            alert(itemName + " added to cart!");
+            updateCartDisplay();
+        }
+
+        // Display Cart Items in Checkout
+        function updateCartDisplay() {
+            let container = document.getElementById('cart-items-container');
+            if (totalItems === 0) {
+                container.innerHTML = "<p>Your cart is empty.</p>";
+                return;
+            }
+            container.innerHTML = ""; 
+            for (let item in cart) {
+                let qty = cart[item].quantity;
+                let price = cart[item].price;
+                let itemTotal = (qty * price).toFixed(2);
+                container.innerHTML += `
+                    <div class="cart-item">
+                        <span><strong>${item}</strong> (x${qty})</span>
+                        <span>$${itemTotal}</span>
+                    </div>
+                `;
+            }
+            document.getElementById('total-price').innerText = totalPrice.toFixed(2);
+        }
+
+        // Toggle Views
+        function showSection(sectionId) {
+            document.getElementById('shop-section').classList.add('hidden');
+            document.getElementById('checkout-section').classList.add('hidden');
+            document.getElementById(sectionId).classList.remove('hidden');
+            
+            // Hide the search bar if we are on the checkout page
+            if (sectionId === 'checkout-section') {
+                document.getElementById('search-box').classList.add('hidden');
+            } else {
+                document.getElementById('search-box').classList.remove('hidden');
+            }
+            
+            window.scrollTo(0,0);
+        }
+
+        // Process Payment
+        function processPayment(event) {
+            event.preventDefault(); 
+            if (totalItems === 0) {
+                alert("Please add some items to your cart first!");
+                return;
+            }
+            alert("Payment successful! Your groceries are on the way. 🚚");
+            
+            cart = {};
+            totalItems = 0;
+            totalPrice = 0;
+            document.getElementById('cart-count').innerText = 0;
+            updateCartDisplay();
+            document.getElementById('checkout-form').reset();
+            showSection('shop-section');
+        }
+
+        // Live Search Filter
+        function searchProducts() {
+            let input = document.getElementById('search-input').value.toLowerCase();
+            let cards = document.getElementsByClassName('product-card');
+            
+            for (let i = 0; i < cards.length; i++) {
+                let title = cards[i].getElementsByTagName('h3')[0].innerText.toLowerCase();
+                
+                // If the product title includes the typed letters, show it. Otherwise, hide it.
+                if (title.includes(input)) {
+                    cards[i].style.display = "block";
+                } else {
+                    cards[i].style.display = "none";
+                }
+            }
+        }
+    </script>
+</body>
+</html>
